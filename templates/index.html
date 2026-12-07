@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Facebook Marketplace Car Automation</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.3">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">FACEBOOK MARKETPLACE CAR AUTOMATION<span class="brand-dot">.</span></div>
+  <nav><button class="nav active" data-tab="results">Results / Messaging</button><button class="nav" data-tab="settings">Search settings</button></nav>
+  <div class="connection"><span class="status-dot"></span><span id="connectionText">Local dashboard</span></div>
+</header>
+<main class="shell">
+  <section id="resultsPage">
+    <div class="page-heading">
+      <div><p class="eyebrow">PERSONAL VEHICLE SEARCH</p><h1>Results / Messaging</h1><p class="subheading">Review, compare, and shortlist vehicles from your searches.</p></div>
+      <div class="heading-actions"><button class="button primary" id="searchButton">Start search <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">TOTAL LISTINGS</div><div class="stat-number" id="totalCount">0</div></div>
+      <div class="stat"><div class="stat-label">SELECTED</div><div class="stat-number" id="selectedCount">0</div></div>
+      <div class="stat last"><div class="stat-label">SEARCH STATUS</div><div class="stat-status" id="searchStatus">Ready</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="searchbox"><span>⌕</span><input id="quickFilter" placeholder="Filter listings by vehicle, location, or keyword…"></div>
+      <div class="toolbar-right"><button class="button secondary" id="selectAllResults">Select all</button><button class="button secondary" id="clearResults">Deselect all</button><button class="button secondary" id="deleteResults">Delete selected</button><select id="viewFilter"><option value="all">All listings</option><option value="selected">Selected only</option><option value="unmessaged">Not messaged</option><option value="messaged">Messaged</option><option value="flagged">Needs review</option></select></div>
+    </div>
+    <div class="compose-row"><button class="button draft-button" id="prepareMessage">Prepare message</button><textarea id="messageTemplate" maxlength="5000" rows="3" class="message-template" placeholder="Write your message here…"></textarea><button class="button secondary" id="saveMessage">Save draft</button></div>
+    <p class="help">Click Message on a row (or select one listing and click Prepare message) to open its draft in a visible Facebook browser. Nothing is sent automatically. Confirm a message only after sending it yourself. Approximate distances (≈) use the city’s representative point, not the seller’s exact location or driving distance.</p>
+    <div class="table-wrap">
+      <table id="listingTable">
+        <thead><tr>
+          <th class="check-col"></th><th data-sort="title">VEHICLE <span>↕</span></th><th data-sort="year">YEAR <span>↕</span></th><th data-sort="price">PRICE <span>↕</span></th><th data-sort="mileage">MILEAGE <span>↕</span></th><th data-sort="location">LOCATION <span>↕</span></th><th data-sort="distance">DISTANCE <span>↕</span></th><th data-sort="score">SCORE / 100 <span>↕</span></th><th data-sort="already_messaged">STATUS</th><th>LISTING</th><th>ACTION</th>
+        </tr></thead><tbody id="listingBody"><tr><td colspan="11" class="empty">No listings yet. Start a search.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-footer"><span id="showingText">Showing 0 listings</span><span>Click a column heading to sort</span></div>
+
+    <details class="activity"><summary>Contact history</summary><button class="button secondary" id="deleteHistory">Clear contact history</button><div id="historyList"></div></details>
+  </section>
+
+  <section id="settingsPage" hidden>
+    <div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Search settings</h1><p class="subheading">Adjust the vehicles and criteria used for your next search.</p></div><button class="button primary" id="saveSettings">Save settings</button></div>
+    <div class="settings-grid">
+      <div class="settings-main">
+        <div class="setting-section"><h2>Vehicles</h2><p class="help">Choose which makes and models to include in your searches.</p><div id="modelGrid" class="model-grid"></div><div class="add-model"><input id="customModel" placeholder="Add another make or model"><button class="button secondary" id="addModel">Add vehicle</button></div></div>
+        <div class="setting-section"><h2>Price, mileage and model year</h2><div class="form-grid">
+          <label>Minimum price ($)<input type="number" id="minPrice" min="0"></label><label>Maximum price ($)<input type="number" id="maxPrice" min="0"></label>
+          <label>Maximum mileage<input type="number" id="maxMileage" min="0" step="1000"></label><label>Search radius (miles)<input type="number" id="radius" min="1" max="250"></label>
+        <label>Earliest model year<input type="number" id="minYear" min="1980" step="1"></label><label>Latest model year<input type="number" id="maxYear" min="1980" step="1"></label>
+        </div></div>
+        <div class="setting-section"><h2>Location</h2><p class="help">Enter a US ZIP code or full street address. Saving resolves your search center automatically via Zippopotam.us or the US Census Geocoder. Distances are approximate straight-line distances to listing cities.</p><label class="wide-label">Search starting point<input id="locationText" placeholder="ZIP code or street, city, state, ZIP"></label><p class="help" id="resolvedLocation"></p></div>
+        <div class="setting-section"><h2>Exclude listings</h2><p class="help">Remove parts listings and other unwanted results.</p><label class="toggle-line"><input type="checkbox" id="excludeParts"> <span><b>General car parts</b><small>Exclude parts-only listings, dismantlers, and similar results.</small></span></label><label class="wide-label">Additional words or phrases to exclude<input id="excludeWords" placeholder="e.g. wheels, engine, transmission"></label><p class="help">Separate multiple words or phrases with commas.</p></div>
+        <div class="setting-section"><h2>Marketplace access</h2><p class="help">The app does not collect or store your Facebook password. Log in directly through the separate Playwright browser profile if you have permission to use automated access.</p><label class="toggle-line"><input type="checkbox" id="authorized"> <span><b>I have the required permission for automated Marketplace access</b><small>Live search remains disabled until you explicitly confirm this.</small></span></label><button class="button secondary" id="loginHelp">How to open Facebook login</button></div>
+      </div>
+      <aside class="settings-note"><div class="note-mark">i</div><h3>Saved locally</h3><p>Your search preferences and collected listings are stored on this computer. Nothing is uploaded to a remote server.</p><hr><h3>Search tip</h3><p>Start with a manageable list of models and a realistic radius. You can change filters and sort existing results without running another search.</p></aside>
+    </div>
+  </section>
+<section class="feed-dock" aria-label="Activity panel">
+  <div class="dock-header"><strong id="feedTitle">Search Activity</strong><div class="dock-actions"><button type="button" class="button secondary" id="clearFeed">Clear</button><button type="button" class="button secondary" id="toggleFeed" aria-expanded="true" aria-controls="feedContent">Collapse</button></div></div>
+  <div id="feedContent"><div class="dock-tabs" role="tablist" aria-label="Activity type"><button type="button" role="tab" aria-selected="true" aria-controls="activityFeed" id="searchFeedTab" class="dock-tab active">Search</button><button type="button" role="tab" aria-selected="false" aria-controls="messageFeed" id="messageFeedTab" class="dock-tab">Messaging</button></div><div id="activityFeed" role="tabpanel" aria-labelledby="searchFeedTab" class="activity-feed" aria-live="polite"></div><div id="messageFeed" role="tabpanel" aria-labelledby="messageFeedTab" class="activity-feed" aria-live="polite" hidden></div></div>
+</section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script>window.INITIAL_CONFIG = {{ config|tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}?v=6.3"></script>
+</body></html>
