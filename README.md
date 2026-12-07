@@ -19,7 +19,3 @@ With the app closed, copy `car_finder.db` and `config.json` from your old folder
 ![Live vehicle search](img1.png)
 
 *Results dashboard while a vehicle search is running.*
-
-![Search settings](img2.png)
-
-*Search settings for vehicle models and filtering criteria.*
