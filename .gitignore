@@ -1,0 +1,29 @@
+# Local data and authentication
+facebook_profile/
+config.json
+*.db
+*.db-*
+*.sqlite*
+.env
+.env.*
+*.log
+*.csv
+*.xlsx
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+# Python and editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+
+# Public README screenshots only
+!/img1.png
+!/img2.png
